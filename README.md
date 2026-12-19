@@ -6,7 +6,6 @@ Dự án NLP phục vụ phân tích đánh giá thương mại điện tử: ch
 - **Học phần:** Lập trình Python nâng cao, Trường Đại học Sài Gòn – Khoa Toán – Ứng dụng.
 - **Giảng viên:** Trịnh Tấn Đạt.
 - **Nhóm thực hiện theo bìa báo cáo:** Nguyễn Quốc Kỳ, Nguyễn Hiếu Ngân, Nguyễn Đức Quang, Trần Đoàn Phương Quyên.
-- Repository cá nhân của Nguyễn Đức Quang lưu và trình bày đồ án nhóm; không đồng nghĩa tác giả duy nhất. Metadata gốc pyproject.toml ghi Trần Đoàn Phương Quyên; phạm vi đóng góp từng thành viên chưa được xác nhận nên không tự gán vai trò.
 - Chủ repository xác nhận quyền chia sẻ công khai các tài liệu và artifact dự án; giữ nguyên ghi công và điều khoản nguồn dữ liệu/mô hình, không tự gán giấy phép mã nguồn mới.
 
 ## Chức năng chính
