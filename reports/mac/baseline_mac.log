@@ -1,0 +1,20 @@
+
+=== Baseline TF-IDF + LR (class_weight=balanced) (n = 1168) ===
+Accuracy 0.8134 | Macro-P 0.6485 | Macro-R 0.6660 | Macro-F1 0.6552
+              precision    recall  f1-score   support
+
+    Tiêu cực     0.7973    0.8557    0.8255       409
+   Trung lập     0.2323    0.2949    0.2599        78
+    Tích cực     0.9159    0.8473    0.8802       681
+
+    accuracy                         0.8134      1168
+   macro avg     0.6485    0.6660    0.6552      1168
+weighted avg     0.8287    0.8134    0.8196      1168
+
+Ma trận nhầm lẫn (hàng = thực tế, cột = dự đoán):
+[[350  34  25]
+ [ 27  23  28]
+ [ 62  42 577]]
+
+Đã lưu mô hình: /Users/ducquang/Documents/Codex/2026-12-19/new-chat-12/work/ReviewSense_v2/models/baseline_tfidf.pkl
+Đã lưu chỉ số: /Users/ducquang/Documents/Codex/2026-12-19/new-chat-12/work/ReviewSense_v2/reports/baseline_balanced.json

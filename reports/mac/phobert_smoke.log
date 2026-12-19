@@ -1,0 +1,1 @@
+{'predictor': 'phobert', 'health': {'status': 'ok', 'model_loaded': True, 'predictor': 'phobert'}, 'routes': {'/predict': 200, '/predict_batch': 200, '/summarize': 200, '/report': 200}, 'streamlit_single': 'pass', 'streamlit_summary': 'pass', 'dashboard_html': 'generated'}

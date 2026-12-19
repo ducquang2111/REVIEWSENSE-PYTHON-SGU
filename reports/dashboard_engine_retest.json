@@ -1,0 +1,375 @@
+{
+  "counts": {
+    "total": 1168,
+    "valid": 1168,
+    "probabilitiesOK": 1168
+  },
+  "samples": [
+    {
+      "t": "Máy chạy mượt, pin tốt, rất hài lòng",
+      "skipped": false,
+      "label": "positive",
+      "labelIndex": 2,
+      "confidence": 0.9752219821000812,
+      "probabilities": {
+        "negative": 0.009039577671404222,
+        "neutral": 0.01573844022851463,
+        "positive": 0.9752219821000812
+      },
+      "processed": "máy chạy mượt_pin tốt rất hài_lòng",
+      "numWords": 6,
+      "support": [
+        {
+          "term": "tốt",
+          "w": 1.22012890939991
+        },
+        {
+          "term": "rất",
+          "w": 0.9037816257903322
+        },
+        {
+          "term": "mượt pin",
+          "w": 0.8087893790277357
+        },
+        {
+          "term": "hài lòng",
+          "w": 0.6029072813140015
+        },
+        {
+          "term": "rất hài lòng",
+          "w": 0.5396529479064565
+        },
+        {
+          "term": "chạy",
+          "w": 0.2090544151364239
+        }
+      ],
+      "against": [
+        {
+          "term": "máy",
+          "w": -0.03514138001154818
+        }
+      ],
+      "clauses": [
+        {
+          "text": "Máy chạy mượt, pin tốt, rất hài lòng",
+          "skipped": false,
+          "label": "positive",
+          "labelIndex": 2,
+          "confidence": 0.9752219821000812,
+          "probabilities": {
+            "negative": 0.009039577671404222,
+            "neutral": 0.01573844022851463,
+            "positive": 0.9752219821000812
+          },
+          "processed": "máy chạy mượt_pin tốt rất hài_lòng",
+          "numWords": 6,
+          "support": [
+            {
+              "term": "tốt",
+              "w": 1.22012890939991
+            },
+            {
+              "term": "rất",
+              "w": 0.9037816257903322
+            },
+            {
+              "term": "mượt pin",
+              "w": 0.8087893790277357
+            },
+            {
+              "term": "hài lòng",
+              "w": 0.6029072813140015
+            },
+            {
+              "term": "rất hài lòng",
+              "w": 0.5396529479064565
+            },
+            {
+              "term": "chạy",
+              "w": 0.2090544151364239
+            }
+          ],
+          "against": [
+            {
+              "term": "máy",
+              "w": -0.03514138001154818
+            }
+          ],
+          "aspects": [
+            "BATTERY",
+            "PERFORMANCE"
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Máy quá tệ, pin yếu, hay nóng",
+      "skipped": false,
+      "label": "negative",
+      "labelIndex": 0,
+      "confidence": 0.7528928735077983,
+      "probabilities": {
+        "negative": 0.7528928735077983,
+        "neutral": 0.20710739804585088,
+        "positive": 0.03999972844635091
+      },
+      "processed": "máy quá tệ_pin yếu hay nóng",
+      "numWords": 6,
+      "support": [
+        {
+          "term": "nóng",
+          "w": 0.6697638200306701
+        },
+        {
+          "term": "yếu",
+          "w": 0.6114195832585864
+        },
+        {
+          "term": "hay",
+          "w": 0.09205483656003899
+        },
+        {
+          "term": "quá",
+          "w": 0.08299880773505662
+        },
+        {
+          "term": "máy",
+          "w": 0.0718738116010896
+        },
+        {
+          "term": "máy quá",
+          "w": 0.07145701468170867
+        }
+      ],
+      "against": [],
+      "clauses": [
+        {
+          "text": "Máy quá tệ, pin yếu, hay nóng",
+          "skipped": false,
+          "label": "negative",
+          "labelIndex": 0,
+          "confidence": 0.7528928735077983,
+          "probabilities": {
+            "negative": 0.7528928735077983,
+            "neutral": 0.20710739804585088,
+            "positive": 0.03999972844635091
+          },
+          "processed": "máy quá tệ_pin yếu hay nóng",
+          "numWords": 6,
+          "support": [
+            {
+              "term": "nóng",
+              "w": 0.6697638200306701
+            },
+            {
+              "term": "yếu",
+              "w": 0.6114195832585864
+            },
+            {
+              "term": "hay",
+              "w": 0.09205483656003899
+            },
+            {
+              "term": "quá",
+              "w": 0.08299880773505662
+            },
+            {
+              "term": "máy",
+              "w": 0.0718738116010896
+            },
+            {
+              "term": "máy quá",
+              "w": 0.07145701468170867
+            }
+          ],
+          "against": [],
+          "aspects": [
+            "BATTERY",
+            "PERFORMANCE"
+          ]
+        }
+      ]
+    },
+    {
+      "t": "Máy đẹp nhưng pin rất kém",
+      "skipped": false,
+      "label": "positive",
+      "labelIndex": 2,
+      "confidence": 0.5975868852532314,
+      "probabilities": {
+        "negative": 0.14192338182315756,
+        "neutral": 0.260489732923611,
+        "positive": 0.5975868852532314
+      },
+      "processed": "máy đẹp nhưng pin rất kém",
+      "numWords": 6,
+      "support": [
+        {
+          "term": "đẹp",
+          "w": 1.098010483494457
+        },
+        {
+          "term": "rất",
+          "w": 0.8267873378658418
+        },
+        {
+          "term": "máy đẹp",
+          "w": 0.2945558007824228
+        },
+        {
+          "term": "nhưng pin",
+          "w": 0.16358303597969176
+        },
+        {
+          "term": "pin",
+          "w": 0.007143633717676668
+        }
+      ],
+      "against": [
+        {
+          "term": "kém",
+          "w": -0.5968133628600483
+        },
+        {
+          "term": "rất kém",
+          "w": -0.33311257587598747
+        },
+        {
+          "term": "đẹp nhưng",
+          "w": -0.15797864596154665
+        },
+        {
+          "term": "pin rất",
+          "w": -0.10666769523598452
+        }
+      ],
+      "clauses": [
+        {
+          "text": "Máy đẹp",
+          "skipped": false,
+          "label": "positive",
+          "labelIndex": 2,
+          "confidence": 0.9430466559499688,
+          "probabilities": {
+            "negative": 0.0219241558801462,
+            "neutral": 0.035029188169884914,
+            "positive": 0.9430466559499688
+          },
+          "processed": "máy đẹp",
+          "numWords": 2,
+          "support": [
+            {
+              "term": "đẹp",
+              "w": 2.7891218169008227
+            },
+            {
+              "term": "máy đẹp",
+              "w": 0.7482187307013042
+            }
+          ],
+          "against": [
+            {
+              "term": "máy",
+              "w": -0.08166013952610192
+            }
+          ],
+          "aspects": [
+            "DESIGN"
+          ]
+        },
+        {
+          "text": "nhưng pin rất kém",
+          "skipped": false,
+          "label": "negative",
+          "labelIndex": 0,
+          "confidence": 0.39251698755852654,
+          "probabilities": {
+            "negative": 0.39251698755852654,
+            "neutral": 0.2976806235959925,
+            "positive": 0.309802388845481
+          },
+          "processed": "nhưng pin rất kém",
+          "numWords": 4,
+          "support": [
+            {
+              "term": "kém",
+              "w": 0.8559596717632693
+            },
+            {
+              "term": "rất kém",
+              "w": 0.2143157590718697
+            },
+            {
+              "term": "pin rất",
+              "w": 0.02420367274987344
+            }
+          ],
+          "against": [
+            {
+              "term": "rất",
+              "w": -0.4841572948047535
+            },
+            {
+              "term": "nhưng",
+              "w": -0.46173624621418935
+            },
+            {
+              "term": "nhưng pin",
+              "w": -0.3324032087666178
+            },
+            {
+              "term": "pin",
+              "w": -0.07288044599500773
+            }
+          ],
+          "aspects": [
+            "BATTERY"
+          ]
+        }
+      ]
+    },
+    {
+      "t": "ok",
+      "skipped": true,
+      "label": null,
+      "confidence": null,
+      "probabilities": null,
+      "processed": "ổn",
+      "numWords": 1,
+      "clauses": [
+        {
+          "text": "ok",
+          "skipped": true,
+          "label": null,
+          "confidence": null,
+          "probabilities": null,
+          "processed": "ổn",
+          "numWords": 1,
+          "aspects": []
+        }
+      ]
+    },
+    {
+      "t": "",
+      "skipped": true,
+      "label": null,
+      "confidence": null,
+      "probabilities": null,
+      "processed": "",
+      "numWords": 0,
+      "clauses": [
+        {
+          "text": "",
+          "skipped": true,
+          "label": null,
+          "confidence": null,
+          "probabilities": null,
+          "processed": "",
+          "numWords": 0,
+          "aspects": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[project]
+name = "reviewsense"
+version = "2.0.0"
+description = "Phân tích sắc thái và tóm tắt đánh giá sản phẩm TMĐT tiếng Việt bằng PhoBERT"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Trần Đoàn Phương Quyên" }]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501", "B905", "E402", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

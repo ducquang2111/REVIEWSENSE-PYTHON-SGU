@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · ReviewSense Insights</title>
+<style>
+/*__FONTS__*/
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #f8f9fb; --border: #e5e7ec; --border-strong: #d3d7df;
+  --text: #141821; --text-2: #5a6170; --text-3: #8a91a0; --ink: #141821; --ink-text: #ffffff;
+  --pos: #257de0; --neu: #aab0ba; --neg: #ec4647;
+  --pos-soft: #e8f1fc; --neu-soft: #eef0f3; --neg-soft: #fdecec;
+  --pos-text: #1b64be; --neg-text: #c22f30; --neu-text: #555c69;
+  --focus: #257de0; --shadow: 0 1px 2px rgba(20,24,33,.04), 0 1px 3px rgba(20,24,33,.06);
+  --radius: 12px;
+  --font: "Be Vietnam Pro", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #0e1116; --surface: #161a22; --surface-2: #1b2029; --border: #262c37; --border-strong: #353c49;
+    --text: #eef0f4; --text-2: #a5acba; --text-3: #737b8a; --ink: #eef0f4; --ink-text: #10131a;
+    --pos: #338ced; --neu: #5c6472; --neg: #eb6263;
+    --pos-soft: #16263b; --neu-soft: #222833; --neg-soft: #3a1c1f;
+    --pos-text: #84b9f3; --neg-text: #f39b9c; --neu-text: #b5bcc8;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1116; --surface: #161a22; --surface-2: #1b2029; --border: #262c37; --border-strong: #353c49;
+  --text: #eef0f4; --text-2: #a5acba; --text-3: #737b8a; --ink: #eef0f4; --ink-text: #10131a;
+  --pos: #338ced; --neu: #5c6472; --neg: #eb6263;
+  --pos-soft: #16263b; --neu-soft: #222833; --neg-soft: #3a1c1f;
+  --pos-text: #84b9f3; --neg-text: #f39b9c; --neu-text: #b5bcc8;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 28px; }
+
+/* ---------- top bar ---------- */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar .wrap { display: flex; align-items: center; gap: 20px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.brand small { color: var(--text-3); font-weight: 500; }
+.brand svg { display: block; }
+.sep { width: 1px; height: 24px; background: var(--border); }
+.doc { min-width: 0; }
+.doc h1 { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc p { margin: 0; font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spacer { flex: 1; }
+.chip-model { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.chip-model i { width: 6px; height: 6px; border-radius: 50%; background: #0aac23; flex: none; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+  background: var(--surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+.btn.primary:hover { opacity: .9; }
+.btn.icon { width: 34px; padding: 0; justify-content: center; }
+.btn svg { width: 16px; height: 16px; }
+
+/* ---------- filter bar ---------- */
+.filters { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border); }
+.filters .wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; height: 28px; padding: 0 11px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 6px; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.select { height: 36px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); padding: 0 30px 0 11px; font-size: 13px;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a91a0' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; }
+.search { position: relative; flex: 1; min-width: 200px; max-width: 360px; }
+.search input { width: 100%; height: 36px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); padding: 0 12px 0 34px; font-size: 13px; }
+.search svg { position: absolute; left: 11px; top: 10px; width: 16px; height: 16px; color: var(--text-3); }
+.count-note { font-size: 12.5px; color: var(--text-2); white-space: nowrap; }
+.count-note b { color: var(--text); font-weight: 600; }
+.linkbtn { border: 0; background: none; color: var(--pos-text); font-size: 12.5px; font-weight: 500; padding: 4px; }
+.linkbtn[hidden] { display: none; }
+
+/* ---------- layout ---------- */
+main { padding: 22px 0 40px; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.card h2 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: -.005em; }
+.card .sub { font-size: 12.5px; color: var(--text-2); margin: 2px 0 0; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-7 { grid-column: span 7; } .span-6 { grid-column: span 6; }
+.span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; } .span-3 { grid-column: span 3; } .span-2 { grid-column: span 2; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* KPI */
+.kpi { padding: 16px 18px; }
+.kpi .label { font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.kpi .value { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; line-height: 1.15; }
+.kpi .value small { font-size: 14px; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.kpi .foot { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.kpi .meter { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 10px; position: relative; overflow: hidden; border: 1px solid var(--border); }
+.kpi .meter i { position: absolute; top: 0; bottom: 0; }
+.kpi button.inline { border: 0; background: none; padding: 0; color: var(--pos-text); font-size: 12px; font-weight: 500; }
+
+/* split bar */
+.split { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; }
+.split div { height: 100%; transition: flex-basis .25s ease; cursor: pointer; }
+.split-labels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.split-labels button { text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.split-labels button:hover { border-color: var(--border-strong); }
+.split-labels button[aria-pressed="true"] { border-color: var(--ink); }
+.split-labels .pct { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.split-labels .nm { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.split-labels .ct { font-size: 12px; color: var(--text-3); }
+.minihead { font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 8px; }
+
+/* charts */
+svg text { font-family: var(--font); }
+.axis text { fill: var(--text-3); font-size: 11px; }
+.axis line, .axis path { stroke: var(--border); }
+.gridline { stroke: var(--border); stroke-dasharray: 2 3; }
+.chart-empty { color: var(--text-3); font-size: 13px; padding: 30px 0; text-align: center; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:hover + .hl, .row-hover:hover .hl { opacity: 1; }
+
+/* aspects */
+.asp-row { display: grid; grid-template-columns: 150px 56px 1fr 56px; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.asp-row:hover { background: var(--surface-2); }
+.asp-row.active { border-color: var(--ink); background: var(--surface-2); }
+.asp-row .nm { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asp-row .n { font-size: 12px; color: var(--text-3); text-align: right; }
+.asp-row .net { font-size: 12.5px; font-weight: 600; text-align: right; }
+.asp-row.general .nm { color: var(--text-2); font-weight: 400; }
+.asp-row.few { opacity: .55; }
+.asp-axis { display: grid; grid-template-columns: 150px 56px 1fr 56px; gap: 10px; padding: 0 8px 6px; font-size: 11px; color: var(--text-3); }
+.asp-axis .mid { display: flex; justify-content: space-between; }
+
+/* quotes */
+.quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.qcol h3 { font-size: 12.5px; font-weight: 600; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.quote { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface-2); cursor: pointer; }
+.quote:hover { border-color: var(--border-strong); }
+.quote p { margin: 0; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.quote .meta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.tag { font-size: 11px; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+
+/* keywords */
+.kw { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.kw h3 { font-size: 12.5px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.kw-row { display: grid; grid-template-columns: 112px 1fr 34px; align-items: center; gap: 8px; height: 26px; cursor: pointer; border-radius: 6px; padding: 0 4px; }
+.kw-row:hover { background: var(--surface-2); }
+.kw-row .t { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kw-row .bar { height: 8px; border-radius: 0 4px 4px 0; }
+.kw-row .c { font-size: 11.5px; color: var(--text-3); text-align: right; }
+
+/* table */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: -4px 0 0; }
+.tabs button { white-space: nowrap; border: 0; background: none; padding: 8px 10px 10px; font-size: 13px; font-weight: 500; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--ink); }
+.tabs .n { font-size: 11.5px; color: var(--text-3); margin-left: 4px; font-weight: 500; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; padding: 12px 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--surface-2); }
+td.txt { max-width: 0; width: 52%; }
+td.txt div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+mark { background: #fbe7a1; color: inherit; border-radius: 2px; padding: 0 1px; }
+:root[data-theme="dark"] mark { background: #5c4a12; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px 2px 7px; white-space: nowrap; }
+.pill.l0 { background: var(--neg-soft); color: var(--neg-text); } .pill.l1 { background: var(--neu-soft); color: var(--neu-text); } .pill.l2 { background: var(--pos-soft); color: var(--pos-text); }
+.conf { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.conf .track { width: 54px; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.conf .track i { display: block; height: 100%; background: var(--text-3); }
+.conf.low .track i { background: #f18a59; }
+.conf.low span { color: #c2551f; font-weight: 500; }
+:root[data-theme="dark"] .conf.low span { color: #f3a27c; }
+.stars { color: #f2a600; letter-spacing: 1px; white-space: nowrap; font-size: 12px; }
+.stars .off { color: var(--border-strong); }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.pager { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; font-size: 12.5px; color: var(--text-2); }
+.pager .btns { display: flex; gap: 6px; }
+.pager .btn { height: 30px; }
+.pager .btn[disabled] { opacity: .4; cursor: default; }
+.table-tools { display: flex; align-items: center; gap: 8px; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 100; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 10px; box-shadow: 0 8px 24px rgba(20,24,33,.14); padding: 9px 11px; font-size: 12.5px; min-width: 150px; max-width: 280px; opacity: 0; transition: opacity .1s; }
+#tip.on { opacity: 1; }
+#tip .h { font-weight: 600; margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--text-2); }
+#tip .r b { color: var(--text); font-weight: 600; }
+#tip .r span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* drawer */
+.backdrop { position: fixed; inset: 0; background: rgba(10,12,18,.36); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .18s; }
+.backdrop.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); background: var(--surface); z-index: 70; border-left: 1px solid var(--border);
+  transform: translateX(100%); transition: transform .22s ease, box-shadow .22s; display: flex; flex-direction: column; }
+.drawer.on { box-shadow: -12px 0 32px rgba(20,24,33,.12); }
+.drawer.on { transform: none; }
+.drawer header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.drawer header h3 { margin: 0; font-size: 15px; }
+.drawer .body { padding: 20px; overflow: auto; }
+.drawer blockquote { margin: 0 0 18px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
+.prob { display: grid; grid-template-columns: 80px 1fr 52px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.prob .track { height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.prob .track i { display: block; height: 100%; }
+.prob b { text-align: right; font-weight: 600; }
+.clause { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.clause:last-child { border: 0; }
+.clause .pill { margin-top: 1px; }
+.kv { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); margin-bottom: 18px; }
+.kv b { color: var(--text); font-weight: 600; }
+
+/* quick check */
+#cCheck, #cTable { scroll-margin-top: 76px; }
+.check { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; }
+.check > div { min-width: 0; }
+.check textarea { width: 100%; min-height: 112px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface);
+  padding: 11px 13px; font: inherit; font-size: 14px; line-height: 1.5; color: var(--text); }
+.check textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+.check .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.check .hint { font-size: 12px; color: var(--text-3); }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.examples button { border: 1px dashed var(--border-strong); background: var(--surface-2); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; color: var(--text-2); max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.examples button:hover { color: var(--text); border-style: solid; }
+.result { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 16px 18px; min-height: 100%; }
+.result.empty { display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 13px; text-align: center; min-height: 180px; }
+.verdict { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.verdict .big { font-size: 22px; font-weight: 600; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 8px; }
+.verdict .big .dot { width: 11px; height: 11px; }
+.verdict .conf-note { font-size: 12.5px; color: var(--text-2); }
+.warn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c2551f; background: #fdf0e8; border-radius: 6px; padding: 2px 8px; }
+:root[data-theme="dark"] .warn { color: #f3a27c; background: #3a2418; }
+.result .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+.readas { font-size: 12.5px; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; line-height: 1.55; word-break: break-word; }
+.terms { display: flex; flex-wrap: wrap; gap: 5px; }
+.term { font-size: 12px; border-radius: 6px; padding: 2px 8px; border: 1px solid var(--border); background: var(--surface); }
+.term.for { border-color: transparent; }
+.term.l0 { background: var(--neg-soft); color: var(--neg-text); } .term.l1 { background: var(--neu-soft); color: var(--neu-text); } .term.l2 { background: var(--pos-soft); color: var(--pos-text); }
+.term.against { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.history { margin-top: 16px; }
+.history button { display: flex; width: 100%; gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 6px 4px; border-radius: 6px; font-size: 12.5px; color: var(--text-2); }
+.history button:hover { background: var(--surface-2); color: var(--text); }
+.history button span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+kbd { font: inherit; font-size: 11px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+
+/* about */
+.about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; font-size: 12.5px; color: var(--text-2); }
+.about h3 { font-size: 12.5px; color: var(--text); margin: 0 0 4px; font-weight: 600; }
+.about p { margin: 0; }
+footer { color: var(--text-3); font-size: 12px; padding: 0 0 30px; }
+
+@media (max-width: 1180px) {
+  .span-2 { grid-column: span 4; } .span-8, .span-4, .span-7, .span-5 { grid-column: span 12; }
+  .about { grid-template-columns: 1fr; }
+  .check { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .filters { position: static; }
+  .span-2 { grid-column: span 6; } .span-6, .span-3 { grid-column: span 12; }
+  .topbar .wrap { height: auto; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; gap: 10px; }
+  .topbar .sep, .chip-model { display: none; }
+  .doc { flex-basis: 100%; order: 3; }
+  .quotes, .kw, .result .cols { grid-template-columns: 1fr; }
+  .asp-row, .asp-axis { grid-template-columns: 96px 40px 1fr 44px; gap: 6px; }
+  .card-head { flex-wrap: wrap; }
+  thead { display: none; }
+  tbody tr { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; border-bottom: 1px solid var(--border); padding: 10px 0; }
+  tbody td { border: 0; padding: 3px 0; }
+  td.txt { grid-column: 1 / -1; max-width: none; width: auto; }
+  td.hide-sm { display: none; }
+  tbody tr:hover td { background: none; }
+  .split-labels .pct { font-size: 17px; }
+  .search { max-width: none; flex-basis: 100%; }
+}
+@media print {
+  .filters, .topbar .btn, .drawer, .backdrop, #tip, .pager .btns, .table-tools, #cCheck { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/>
+        <rect x="6" y="13" width="3.4" height="7" rx="1.2" fill="#ec4647"/><rect x="11.3" y="10" width="3.4" height="10" rx="1.2" fill="#aab0ba"/><rect x="16.6" y="6" width="3.4" height="14" rx="1.2" fill="#338ced"/></svg>
+      ReviewSense <small>Insights</small>
+    </div>
+    <div class="sep"></div>
+    <div class="doc"><h1 id="docTitle"></h1><p id="docSub"></p></div>
+    <div class="spacer"></div>
+    <span class="chip-model" id="modelChip" title="Mô hình phân loại"><i></i><span></span></span>
+    <button class="btn primary" id="btnCheck" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="m9 10.5 2 2 4-4"/></svg>Kiểm tra câu mới</button>
+    <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Xuất CSV</button>
+    <button class="btn" id="btnPrint" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>In / PDF</button>
+    <button class="btn icon" id="btnTheme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Bộ lọc">
+  <div class="wrap">
+    <div class="seg" id="segSent" role="group" aria-label="Lọc theo sắc thái"></div>
+    <select class="select" id="selAspect" aria-label="Lọc theo khía cạnh"></select>
+    <select class="select" id="selConf" aria-label="Lọc theo độ tin cậy">
+      <option value="all">Mọi độ tin cậy</option>
+      <option value="high">Tin cậy ≥ 60 %</option>
+      <option value="low">Cần xem lại (&lt; 60 %)</option>
+    </select>
+    <select class="select" id="selStars" aria-label="Lọc theo số sao"></select>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Tìm bình luận: pin, giao hàng…" aria-label="Tìm trong bình luận"></label>
+    <div class="spacer"></div>
+    <span class="count-note" id="countNote"></span>
+    <button class="linkbtn" id="btnReset" type="button" hidden>Xóa bộ lọc</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap grid" id="app">
+    <section class="card kpi span-2" id="kTotal"></section>
+    <section class="card kpi span-2" id="kNet"></section>
+    <section class="card kpi span-2" id="kPos"></section>
+    <section class="card kpi span-2" id="kNeg"></section>
+    <section class="card kpi span-2" id="kStars"></section>
+    <section class="card kpi span-2" id="kReview"></section>
+
+    <section class="card span-12" id="cCheck" hidden>
+      <div class="card-head"><div><h2>Kiểm tra nhanh một bình luận</h2><p class="sub" id="checkSub"></p></div></div>
+      <div class="check">
+        <div>
+          <textarea id="checkInput" placeholder="Nhập hoặc dán một bình luận, ví dụ: máy đẹppp, pin trâu nhưng loa hơi nhỏ 😅" aria-label="Bình luận cần kiểm tra"></textarea>
+          <div class="row"><button class="btn primary" id="checkRun" type="button">Phân tích</button><button class="btn" id="checkClear" type="button">Xóa</button>
+            <span class="hint">Kết quả cập nhật khi gõ · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> để lưu vào lịch sử</span></div>
+          <div class="examples" id="examples"></div>
+          <div class="history" id="history"></div>
+        </div>
+        <div class="result empty" id="checkResult" aria-live="polite">Nhập một bình luận để xem sắc thái, cách máy đọc câu, từ ảnh hưởng và từng vế câu.</div>
+      </div>
+    </section>
+
+    <section class="card span-8" id="cTrend">
+      <div class="card-head"><div><h2>Xu hướng theo tháng</h2><p class="sub">Số đánh giá mỗi tháng: khen và trung lập phía trên, chê phía dưới trục.</p></div>
+        <div class="legend" id="trendLegend"></div></div>
+      <div id="trend"></div>
+      <p class="sub" id="trendNote"></p>
+    </section>
+    <section class="card span-4" id="cSplit">
+      <div class="card-head"><div><h2>Tỉ lệ sắc thái</h2><p class="sub">Bấm một ô để lọc theo sắc thái.</p></div></div>
+      <div class="split" id="splitBar"></div>
+      <div class="split-labels" id="splitLabels"></div>
+      <div id="starBlock"><div class="minihead">Sắc thái theo số sao</div><div id="starChart"></div></div>
+    </section>
+
+    <section class="card span-7" id="cAspects">
+      <div class="card-head"><div><h2>Khía cạnh được nhắc đến</h2><p class="sub">Tỉ lệ vế câu chê (trái) và khen (phải) cho mỗi khía cạnh. Bấm một dòng để lọc.</p></div>
+        <div class="legend" id="aspLegend"></div></div>
+      <div class="asp-axis"><span>Khía cạnh</span><span style="text-align:right">Lượt</span><span class="mid"><span>← chê</span><span>khen →</span></span><span style="text-align:right">Ròng</span></div>
+      <div id="aspects"></div>
+    </section>
+    <section class="card span-5" id="cQuotes">
+      <div class="card-head"><div><h2>Khách hàng nói gì</h2><p class="sub">Các vế câu đại diện, ít trùng lặp nhau (MMR).</p></div></div>
+      <div class="quotes" id="quotes"></div>
+    </section>
+
+    <section class="card span-8" id="cKw">
+      <div class="card-head"><div><h2>Từ khóa đặc trưng</h2><p class="sub">Từ xuất hiện nhiều hơn hẳn trong nhóm này so với phần còn lại (log-odds, điểm z). Bấm để tìm.</p></div></div>
+      <div class="kw" id="kw"></div>
+    </section>
+    <section class="card span-4" id="cConf">
+      <div class="card-head"><div><h2>Độ tin cậy của mô hình</h2><p class="sub">Dưới ngưỡng 60 % nên có người đọc lại.</p></div></div>
+      <div id="confChart"></div>
+      <div class="legend" id="confLegend" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card span-12" id="cTable">
+      <div class="card-head" style="margin-bottom:6px">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="table-tools">
+          <select class="select" id="selSort" aria-label="Sắp xếp">
+            <option value="conf-asc">Ít chắc chắn trước</option>
+            <option value="conf-desc">Chắc chắn trước</option>
+            <option value="date-desc">Mới nhất</option>
+            <option value="neg-desc">Chê nhiều nhất</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Bình luận</th><th>Sắc thái</th><th>Độ tin cậy</th><th class="hide-sm">Khía cạnh</th><th class="hide-sm" id="thStars">Sao</th><th class="hide-sm" id="thDate">Tháng</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="pager"><span id="pageNote"></span><div class="btns"><button class="btn" id="prev" type="button">Trước</button><button class="btn" id="next" type="button">Sau</button></div></div>
+    </section>
+
+    <section class="card span-12">
+      <div class="about" id="about"></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<div id="tip" role="tooltip"></div>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Chi tiết bình luận" aria-hidden="true">
+  <header><h3>Chi tiết bình luận</h3><button class="btn icon" id="closeDrawer" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="body" id="drawerBody"></div>
+</aside>
+
+<script>
+const DATA = /*__DATA__*/null;
+</script>
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+  "use strict";
+  if (!DATA) { document.getElementById("app").innerHTML = '<div class="card span-12">Chưa có dữ liệu. Hãy sinh trang này bằng <code>python -m src.report_html</code>.</div>'; return; }
+
+  const L = ["Tiêu cực", "Trung lập", "Tích cực"];
+  const COLOR = ["var(--neg)", "var(--neu)", "var(--pos)"];
+  const R = DATA.reviews, C = DATA.clauses, T = DATA.terms;
+  const ASP = DATA.aspects, ASPNAME = Object.fromEntries(ASP.map(a => [a.code, a.name]));
+  const TH = DATA.meta.review_threshold || 0.6;
+  const hasStars = R.some(r => r.s), hasDates = R.some(r => r.d);
+  R.forEach((r, i) => { r.i = i; r.low = r.c < TH; r.lt = r.t.toLowerCase(); });
+  const byReview = {}; C.forEach((c, j) => { c.j = j; (byReview[c.r] = byReview[c.r] || []).push(c); });
+
+  const state = { sent: null, aspect: null, conf: "all", stars: null, q: "", tab: "all", sort: "conf-asc", page: 1 };
+  const $ = id => document.getElementById(id);
+  const nf = new Intl.NumberFormat("vi-VN");
+  const pct = (x, d = 1) => (x * 100).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dot = l => `<i class="dot" style="background:${COLOR[l]}"></i>`;
+  const pill = l => `<span class="pill l${l}">${dot(l)}${L[l]}</span>`;
+  const monthLabel = m => { const [y, mo] = m.split("-"); return `${+mo}/${y.slice(2)}`; };
+  const norm = s => s.toLowerCase().normalize("NFC").trim();
+
+  /* ---------- tooltip ---------- */
+  const tip = $("tip");
+  function showTip(ev, html) { tip.innerHTML = html; tip.classList.add("on"); moveTip(ev); }
+  function moveTip(ev) {
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+  function bindTip(el, fn) {
+    el.addEventListener("mouseenter", e => showTip(e, fn()));
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  }
+  const tipRows = rows => rows.map(([l, label, v]) => `<div class="r"><span>${l != null ? dot(l) : ""}${label}</span><b>${v}</b></div>`).join("");
+
+  /* ---------- filters ---------- */
+  function matches(r, skip) {
+    if (skip !== "sent" && state.sent != null) {
+      const l = state.aspect && r.a[state.aspect] != null ? r.a[state.aspect] : r.l;
+      if (l !== state.sent) return false;
+    }
+    if (skip !== "aspect" && state.aspect && r.a[state.aspect] == null) return false;
+    if (state.conf === "low" && !r.low) return false;
+    if (state.conf === "high" && r.low) return false;
+    if (state.stars != null && r.s !== state.stars) return false;
+    if (state.q && !r.lt.includes(state.q)) return false;
+    return true;
+  }
+  const filtered = skip => R.filter(r => matches(r, skip));
+
+  function buildFilters() {
+    const seg = $("segSent");
+    const opts = [[null, "Tất cả"], [2, L[2]], [1, L[1]], [0, L[0]]];
+    seg.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}">${v != null ? dot(v) : ""}${t}</button>`).join("");
+    seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => setState({ sent: b.dataset.v === "null" ? null : +b.dataset.v })));
+    const counts = {}; R.forEach(r => Object.keys(r.a).forEach(a => counts[a] = (counts[a] || 0) + 1));
+    $("selAspect").innerHTML = `<option value="">Mọi khía cạnh</option>` +
+      ASP.filter(a => counts[a.code]).map(a => `<option value="${a.code}">${esc(a.name)} (${nf.format(counts[a.code])})</option>`).join("");
+    $("selAspect").addEventListener("change", e => setState({ aspect: e.target.value || null }));
+    $("selConf").addEventListener("change", e => setState({ conf: e.target.value }));
+    if (hasStars) {
+      $("selStars").innerHTML = `<option value="">Mọi số sao</option>` + [5, 4, 3, 2, 1].map(s => `<option value="${s}">${s} sao</option>`).join("");
+      $("selStars").addEventListener("change", e => setState({ stars: e.target.value ? +e.target.value : null }));
+    } else $("selStars").remove();
+    let t; $("q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => setState({ q: norm(e.target.value) }), 160); });
+    $("btnReset").addEventListener("click", () => { $("q").value = ""; setState({ sent: null, aspect: null, conf: "all", stars: null, q: "" }); });
+  }
+  function syncFilters() {
+    $("segSent").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "null" ? null : +b.dataset.v) === state.sent)));
+    $("selAspect").value = state.aspect || "";
+    $("selConf").value = state.conf;
+    if (hasStars) $("selStars").value = state.stars ?? "";
+    const active = state.sent != null || state.aspect || state.conf !== "all" || state.stars != null || state.q;
+    $("btnReset").hidden = !active;
+  }
+  function setState(patch, keepPage) { Object.assign(state, patch); if (!keepPage) state.page = 1; render(); }
+
+  /* ---------- KPI ---------- */
+  function kpis(rows) {
+    const n = rows.length, cnt = [0, 0, 0]; rows.forEach(r => cnt[r.l]++);
+    const p = cnt.map(c => n ? c / n : 0), net = (p[2] - p[0]) * 100;
+    $("countNote").innerHTML = `Đang xem <b>${nf.format(n)}</b> / ${nf.format(R.length)} đánh giá`;
+    $("kTotal").innerHTML = `<div class="label">Đánh giá đã phân tích</div><div class="value">${nf.format(n)}</div>
+      <div class="foot">${DATA.skipped ? nf.format(DATA.skipped) + " bình luận quá ngắn bị bỏ qua" : "trên tổng " + nf.format(R.length)}</div>`;
+    const sign = net > 0 ? "+" : net < 0 ? "−" : "";
+    const w = Math.min(50, Math.abs(net) / 2);
+    $("kNet").innerHTML = `<div class="label">Chỉ số cảm xúc ròng</div><div class="value">${sign}${Math.abs(net).toLocaleString("vi-VN", { maximumFractionDigits: 0 })}</div>
+      <div class="meter"><i style="left:50%;width:1px;background:var(--border-strong)"></i><i style="${net >= 0 ? "left:50%" : "right:50%"};width:${w}%;background:${net >= 0 ? "var(--pos)" : "var(--neg)"}"></i></div>
+      <div class="foot">% khen trừ % chê</div>`;
+    $("kPos").innerHTML = `<div class="label">${dot(2)}Tích cực</div><div class="value">${pct(p[2])}</div><div class="foot">${nf.format(cnt[2])} đánh giá</div>`;
+    $("kNeg").innerHTML = `<div class="label">${dot(0)}Tiêu cực</div><div class="value">${pct(p[0])}</div><div class="foot">${nf.format(cnt[0])} đánh giá</div>`;
+    if (hasStars) {
+      const st = rows.filter(r => r.s); const avg = st.length ? st.reduce((a, r) => a + r.s, 0) / st.length : 0;
+      $("kStars").innerHTML = `<div class="label">Số sao trung bình</div><div class="value">${st.length ? avg.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–"} <small>/ 5</small></div>
+        <div class="foot">${stars(Math.round(avg))}</div>`;
+    } else {
+      $("kStars").innerHTML = `<div class="label">${dot(1)}Trung lập</div><div class="value">${pct(p[1])}</div><div class="foot">${nf.format(cnt[1])} đánh giá</div>`;
+    }
+    const low = rows.filter(r => r.low).length;
+    $("kReview").innerHTML = `<div class="label">Cần xem lại</div><div class="value">${nf.format(low)} <small>${n ? pct(low / n, 0) : ""}</small></div>
+      <div class="foot">độ tin cậy &lt; ${Math.round(TH * 100)} % · <button class="inline" type="button" id="goReview">Xem danh sách</button></div>`;
+    $("goReview").addEventListener("click", () => { state.tab = "low"; state.page = 1; renderTable(rows); $("cTable").scrollIntoView({ behavior: "smooth" }); });
+  }
+  const stars = s => `<span class="stars" aria-label="${s} sao">${"★".repeat(s)}<span class="off">${"★".repeat(5 - s)}</span></span>`;
+
+  /* ---------- trend (diverging columns) ---------- */
+  function trend(rows) {
+    const box = $("trend");
+    if (!hasDates) { $("cTrend").style.display = "none"; $("cSplit").classList.replace("span-4", "span-12"); return; }
+    const all = {}; R.forEach(r => { if (r.d) all[r.d] = (all[r.d] || 0) + 1; });
+    const monthsAll = Object.keys(all).sort();
+    let start = monthsAll.findIndex(m => all[m] >= 10); if (start < 0) start = 0;
+    const months = []; if (monthsAll.length) { let [y, m] = monthsAll[start].split("-").map(Number); const [ey, em] = monthsAll.at(-1).split("-").map(Number);
+      while (y < ey || (y === ey && m <= em)) { months.push(`${y}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; y++; } } }
+    const agg = Object.fromEntries(months.map(m => [m, [0, 0, 0]]));
+    let early = 0, undated = 0;
+    rows.forEach(r => { if (!r.d) undated++; else if (agg[r.d]) agg[r.d][r.l]++; else early++; });
+    const W = box.clientWidth || 760, H = 250, ml = 34, mr = 8, mt = 10, mb = 26;
+    const up = Math.max(1, ...months.map(m => agg[m][1] + agg[m][2])), dn = Math.max(1, ...months.map(m => agg[m][0]));
+    const span = up + dn, ih = H - mt - mb, y0 = mt + ih * up / span, sc = ih / span;
+    const bw = (W - ml - mr) / months.length, barW = Math.max(4, Math.min(28, bw * 0.62));
+    const tick = niceStep(Math.max(up, dn));
+    let g = `<svg width="${W}" height="${H}" role="img" aria-label="Xu hướng số đánh giá theo tháng">`;
+    for (let v = tick; v <= up; v += tick) g += `<line class="gridline" x1="${ml}" x2="${W - mr}" y1="${y0 - v * sc}" y2="${y0 - v * sc}"/><text class="axis" x="${ml - 6}" y="${y0 - v * sc + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">${v}</text>`;
+    for (let v = tick; v <= dn; v += tick) g += `<line class="gridline" x1="${ml}" x2="${W - mr}" y1="${y0 + v * sc}" y2="${y0 + v * sc}"/><text x="${ml - 6}" y="${y0 + v * sc + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">${v}</text>`;
+    const every = Math.ceil(months.length / Math.max(1, Math.floor((W - ml) / 46)));
+    months.forEach((m, k) => {
+      const [n0, n1, n2] = agg[m], cx = ml + bw * k + bw / 2, x = cx - barW / 2;
+      const hp = n2 * sc, hu = n1 * sc, hn = n0 * sc;
+      if (n2) g += `<path d="${roundTop(x, y0 - 1 - hp, barW, hp, n1 ? 0 : 3)}" fill="var(--pos)"/>`;
+      if (n1) g += `<path d="${roundTop(x, y0 - 1 - hp - (n2 ? 2 : 0) - hu, barW, hu, 3)}" fill="var(--neu)"/>`;
+      if (n0) g += `<path d="${roundBottom(x, y0 + 1, barW, hn, 3)}" fill="var(--neg)"/>`;
+      if (k % every === 0) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="var(--text-3)" font-size="11">${monthLabel(m)}</text>`;
+      g += `<rect class="hit" data-m="${m}" x="${ml + bw * k}" y="${mt}" width="${bw}" height="${ih}"/>`;
+    });
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${y0}" y2="${y0}" stroke="var(--border-strong)"/></svg>`;
+    box.innerHTML = g;
+    box.querySelectorAll(".hit").forEach(h => bindTip(h, () => {
+      const a = agg[h.dataset.m], n = a[0] + a[1] + a[2];
+      return `<div class="h">Tháng ${h.dataset.m.split("-").reverse().join("/")}</div>` +
+        tipRows([[2, L[2], `${a[2]}`], [1, L[1], `${a[1]}`], [0, L[0], `${a[0]}`], [null, "Tổng", n]]);
+    }));
+    $("trendLegend").innerHTML = [2, 1, 0].map(l => `<span>${dot(l)}${L[l]}</span>`).join("");
+    const notes = [];
+    if (early) notes.push(`${nf.format(early)} đánh giá trước ${monthLabel(months[0])} không hiển thị`);
+    if (undated) notes.push(`${nf.format(undated)} đánh giá chỉ ghi ngày tương đối (“2 tuần trước”) nên không xếp được vào tháng`);
+    $("trendNote").textContent = notes.length ? notes.join("; ") + "." : "";
+  }
+  function niceStep(max) { const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw || 1)); return [1, 2, 5, 10].map(m => m * p).find(s => s >= raw) || p; }
+  function roundTop(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+  function roundBottom(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},${y}H${x + w}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x + r}Q${x},${y + h} ${x},${y + h - r}Z`; }
+
+  /* ---------- split + stars ---------- */
+  function split() {
+    const rows = filtered("sent"), n = rows.length, cnt = [0, 0, 0]; rows.forEach(r => cnt[r.l]++);
+    const order = [2, 1, 0];
+    $("splitBar").innerHTML = order.map(l => `<div data-l="${l}" style="flex-basis:${n ? cnt[l] / n * 100 : 0}%;background:${COLOR[l]};${cnt[l] ? "" : "display:none"}"></div>`).join("");
+    $("splitBar").querySelectorAll("div").forEach(d => {
+      bindTip(d, () => `<div class="h">${L[d.dataset.l]}</div>` + tipRows([[+d.dataset.l, "Số đánh giá", nf.format(cnt[d.dataset.l])], [null, "Tỉ lệ", pct(n ? cnt[d.dataset.l] / n : 0)]]));
+      d.addEventListener("click", () => setState({ sent: state.sent === +d.dataset.l ? null : +d.dataset.l }));
+    });
+    $("splitLabels").innerHTML = order.map(l => `<button type="button" data-l="${l}" aria-pressed="${state.sent === l}"><div class="nm">${dot(l)}${L[l]}</div>
+      <div class="pct">${pct(n ? cnt[l] / n : 0)}</div><div class="ct">${nf.format(cnt[l])} đánh giá</div></button>`).join("");
+    $("splitLabels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setState({ sent: state.sent === +b.dataset.l ? null : +b.dataset.l })));
+
+    if (!hasStars) { $("starBlock").style.display = "none"; return; }
+    const box = $("starChart"), W = box.clientWidth || 360;
+    const st = [5, 4, 3, 2, 1].map(s => { const a = [0, 0, 0]; rows.filter(r => r.s === s).forEach(r => a[r.l]++); return [s, a]; });
+    const lw = 46, rw = 40, bh = 14, gap = 10, H = st.length * (bh + gap);
+    let g = `<svg width="${W}" height="${H}" role="img" aria-label="Sắc thái dự đoán theo số sao">`;
+    st.forEach(([s, a], k) => {
+      const n2 = a[0] + a[1] + a[2], y = k * (bh + gap); let x = lw;
+      g += `<text x="0" y="${y + bh - 2}" fill="var(--text-2)" font-size="12">${s} ★</text>`;
+      const avail = W - lw - rw - 4;
+      [2, 1, 0].forEach(l => { if (!a[l]) return; const w = Math.max(1, avail * a[l] / n2 - 2); g += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="2" fill="${COLOR[l]}"/>`; x += w + 2; });
+      g += `<text x="${W}" y="${y + bh - 2}" text-anchor="end" fill="var(--text-3)" font-size="11">${nf.format(n2)}</text>`;
+      g += `<rect class="hit" data-k="${k}" x="0" y="${y - 4}" width="${W}" height="${bh + 8}"/>`;
+    });
+    box.innerHTML = g + "</svg>";
+    box.querySelectorAll(".hit").forEach(h => {
+      const [s, a] = st[h.dataset.k], n2 = a[0] + a[1] + a[2];
+      bindTip(h, () => `<div class="h">Đánh giá ${s} sao</div>` + tipRows([2, 1, 0].map(l => [l, L[l], `${a[l]} · ${pct(n2 ? a[l] / n2 : 0, 0)}`])));
+      h.addEventListener("click", () => setState({ stars: state.stars === s ? null : s }));
+    });
+  }
+
+  /* ---------- aspects (diverging) ---------- */
+  function aspects() {
+    const rows = filtered("aspect");
+    const stats = ASP.map(a => { const c = [0, 0, 0]; rows.forEach(r => { if (r.a[a.code] != null) c[r.a[a.code]]++; }); return { ...a, c, n: c[0] + c[1] + c[2] }; })
+      .filter(a => a.n > 0);
+    stats.sort((a, b) => (a.code === "GENERAL") - (b.code === "GENERAL") || b.n - a.n);
+    const maxL = Math.max(0.01, ...stats.map(a => (a.c[0] + a.c[1] / 2) / a.n)), maxR = Math.max(0.01, ...stats.map(a => (a.c[2] + a.c[1] / 2) / a.n));
+    const box = $("aspects");
+    if (!stats.length) { box.innerHTML = `<div class="chart-empty">Không có khía cạnh nào trong bộ lọc hiện tại.</div>`; return; }
+    box.innerHTML = stats.map(a => {
+      const p = a.c.map(v => v / a.n), net = Math.round((p[2] - p[0]) * 100);
+      const L0 = p[0] / (maxL + maxR) * 100, U = p[1] / (maxL + maxR) * 100, P2 = p[2] / (maxL + maxR) * 100, mid = maxL / (maxL + maxR) * 100;
+      const bar = `<svg width="100%" height="16" preserveAspectRatio="none" viewBox="0 0 100 16" aria-hidden="true">
+        <line x1="${mid}" x2="${mid}" y1="0" y2="16" stroke="var(--border-strong)" stroke-width="0.4" vector-effect="non-scaling-stroke"/>
+        <rect x="${mid - U / 2 - L0}" y="3" width="${Math.max(0, L0 - 0.4)}" height="10" fill="var(--neg)"/>
+        <rect x="${mid - U / 2}" y="3" width="${U}" height="10" fill="var(--neu)"/>
+        <rect x="${mid + U / 2 + 0.4}" y="3" width="${Math.max(0, P2 - 0.4)}" height="10" fill="var(--pos)"/></svg>`;
+      const col = net > 0 ? "var(--pos-text)" : net < 0 ? "var(--neg-text)" : "var(--text-2)";
+      return `<div class="asp-row ${a.code === "GENERAL" ? "general" : ""} ${a.n < 20 ? "few" : ""} ${state.aspect === a.code ? "active" : ""}" data-code="${a.code}" role="button" tabindex="0">
+        <span class="nm">${esc(a.name)}</span><span class="n">${nf.format(a.n)}</span>${bar}<span class="net" style="color:${col}">${net > 0 ? "+" : net < 0 ? "−" : ""}${Math.abs(net)}</span></div>`;
+    }).join("");
+    $("aspLegend").innerHTML = [0, 1, 2].map(l => `<span>${dot(l)}${["Chê", "Trung lập", "Khen"][l]}</span>`).join("");
+    box.querySelectorAll(".asp-row").forEach(el => {
+      const a = stats.find(s => s.code === el.dataset.code);
+      bindTip(el, () => `<div class="h">${esc(a.name)} · ${nf.format(a.n)} lượt</div>` + tipRows([2, 1, 0].map(l => [l, ["Chê", "Trung lập", "Khen"][l], `${a.c[l]} · ${pct(a.c[l] / a.n, 0)}`]))
+        + (a.n < 20 ? `<div class="r" style="margin-top:4px">Ít dữ liệu, tỉ lệ chưa ổn định</div>` : ""));
+      const go = () => setState({ aspect: state.aspect === a.code ? null : a.code });
+      el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+  }
+
+  /* ---------- quotes (MMR on clauses) ---------- */
+  function quotes(rows) {
+    const ids = new Set(rows.map(r => r.i));
+    const pick = (label, k) => {
+      let pool = C.filter(c => c.l === label && ids.has(c.r) && c.t.split(/\s+/).length >= 4 && (c.c == null || c.c >= 0.6));
+      if (state.aspect) pool = pool.filter(c => c.a.includes(state.aspect) || (state.aspect === "GENERAL" && !c.a.length));
+      if (state.q) pool = pool.filter(c => c.t.toLowerCase().includes(state.q));
+      pool.sort((a, b) => (b.m || 0) - (a.m || 0)); pool = pool.slice(0, 200);
+      const sel = [], sets = pool.map(c => new Set(c.k)), usedReview = new Set();
+      const jac = (a, b) => { if (!a.size || !b.size) return 0; let i = 0; a.forEach(x => { if (b.has(x)) i++; }); return i / (a.size + b.size - i); };
+      while (sel.length < k && sel.length < pool.length) {
+        let best = -1, bs = -Infinity;
+        pool.forEach((c, j) => { if (sel.includes(j) || usedReview.has(c.r)) return;
+          const red = sel.length ? Math.max(...sel.map(s => jac(sets[j], sets[s]))) : 0;
+          const sc = 0.7 * (c.m || 0) - 0.3 * red; if (sc > bs) { bs = sc; best = j; } });
+        if (best < 0) break; sel.push(best); usedReview.add(pool[best].r);
+      }
+      return sel.map(j => pool[j]);
+    };
+    const col = (label, title) => {
+      const items = pick(label, 4);
+      return `<div class="qcol"><h3>${dot(label)}${title}</h3>` + (items.length ? items.map(c => `<div class="quote" data-r="${c.r}" role="button" tabindex="0"><p>${esc(cap(c.t))}</p>
+        <div class="meta">${(c.a.length ? c.a : []).slice(0, 2).map(a => `<span class="tag">${esc(ASPNAME[a])}</span>`).join("")}</div></div>`).join("")
+        : `<div class="chart-empty">Không có vế câu phù hợp.</div>`) + `</div>`;
+    };
+    $("quotes").innerHTML = col(2, "Được khen") + col(0, "Bị chê");
+    $("quotes").querySelectorAll(".quote").forEach(q => { q.addEventListener("click", () => openDrawer(+q.dataset.r)); q.addEventListener("keydown", e => { if (e.key === "Enter") openDrawer(+q.dataset.r); }); });
+  }
+  const cap = s => { s = s.trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+  /* ---------- keywords (log-odds, Dirichlet prior) ---------- */
+  function keywords(rows) {
+    const calc = label => {
+      const ya = new Map(), yb = new Map(); let na = 0, nb = 0;
+      rows.forEach(r => { const m = r.l === label ? ya : yb; r.k.forEach(k => m.set(k, (m.get(k) || 0) + 1)); if (r.l === label) na += r.k.length; else nb += r.k.length; });
+      const N = na + nb, a0 = 500, out = [];
+      new Set([...ya.keys(), ...yb.keys()]).forEach(k => {
+        const a = ya.get(k) || 0, b = yb.get(k) || 0; if (a < 3) return;
+        const ai = a0 * (a + b) / N;
+        const d = Math.log((a + ai) / (na + a0 - a - ai)) - Math.log((b + ai) / (nb + a0 - b - ai));
+        const z = d / Math.sqrt(1 / (a + ai) + 1 / (b + ai)); if (z > 1.96) out.push({ k, z, a, b });
+      });
+      return out.sort((x, y) => y.z - x.z).slice(0, 10);
+    };
+    const block = (label, title) => {
+      const items = calc(label), max = Math.max(1, ...items.map(i => i.z));
+      const nIn = rows.filter(r => r.l === label).length;
+      return `<div><h3>${dot(label)}${title}</h3>` + (items.length ? items.map(i => `<div class="kw-row" data-t="${esc(T[i.k])}" data-a="${i.a}" data-b="${i.b}" data-z="${i.z.toFixed(1)}" data-n="${nIn}">
+        <span class="t">${esc(T[i.k])}</span><span class="bar" style="width:${i.z / max * 100}%;background:${COLOR[label]}"></span><span class="c">${i.a}</span></div>`).join("")
+        : `<div class="chart-empty">Chưa đủ dữ liệu trong bộ lọc này.</div>`) + `</div>`;
+    };
+    $("kw").innerHTML = block(2, "Khen nhiều hơn") + block(0, "Chê nhiều hơn");
+    $("kw").querySelectorAll(".kw-row").forEach(el => {
+      bindTip(el, () => `<div class="h">“${el.dataset.t}”</div>` + tipRows([[null, "Trong nhóm này", `${el.dataset.a} đánh giá`], [null, "Ngoài nhóm", `${el.dataset.b} đánh giá`], [null, "Điểm z", el.dataset.z.replace(".", ",")]]));
+      el.addEventListener("click", () => { $("q").value = el.dataset.t; hideTip(); setState({ q: norm(el.dataset.t) }); });
+    });
+  }
+
+  /* ---------- confidence histogram ---------- */
+  function confidence(rows) {
+    const box = $("confChart"), W = box.clientWidth || 360, H = 200, ml = 30, mr = 6, mt = 16, mb = 24;
+    const lo = 0.3, step = 0.05, nb = Math.round((1 - lo) / step);
+    const bins = Array.from({ length: nb }, () => [0, 0, 0]);
+    rows.forEach(r => { const b = Math.min(nb - 1, Math.max(0, Math.floor((r.c - lo) / step))); bins[b][r.l]++; });
+    const max = Math.max(1, ...bins.map(b => b[0] + b[1] + b[2])), ih = H - mt - mb, bw = (W - ml - mr) / nb, sc = ih / max;
+    const xOf = v => ml + (v - lo) / (1 - lo) * (W - ml - mr), tick = niceStep(max);
+    let g = `<svg width="${W}" height="${H}" role="img" aria-label="Phân bố độ tin cậy">`;
+    for (let v = tick; v <= max; v += tick) g += `<line class="gridline" x1="${ml}" x2="${W - mr}" y1="${mt + ih - v * sc}" y2="${mt + ih - v * sc}"/><text x="${ml - 6}" y="${mt + ih - v * sc + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">${v}</text>`;
+    bins.forEach((b, k) => { let y = mt + ih; const x = ml + k * bw + 1, w = Math.max(2, bw - 2);
+      const segs = [2, 1, 0].filter(l => b[l]);
+      segs.forEach((l, idx) => { const h = b[l] * sc, last = idx === segs.length - 1;
+        g += last ? `<path d="${roundTop(x, y - h, w, h, 2)}" fill="${COLOR[l]}"/>` : `<rect x="${x}" y="${y - h + 1}" width="${w}" height="${Math.max(0, h - 1)}" fill="${COLOR[l]}"/>`; y -= h; });
+      g += `<rect class="hit" data-k="${k}" x="${ml + k * bw}" y="${mt}" width="${bw}" height="${ih}"/>`; });
+    const tx = xOf(TH);
+    g += `<line x1="${tx}" x2="${tx}" y1="${mt - 6}" y2="${mt + ih}" stroke="var(--text)" stroke-dasharray="3 3"/><text x="${tx + 5}" y="${mt - 4}" fill="var(--text-2)" font-size="11">ngưỡng ${Math.round(TH * 100)} %</text>`;
+    [0.4, 0.6, 0.8, 1].forEach(v => { g += `<text x="${xOf(v)}" y="${H - 6}" text-anchor="${v === 1 ? "end" : "middle"}" fill="var(--text-3)" font-size="11">${Math.round(v * 100)} %</text>`; });
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${mt + ih}" y2="${mt + ih}" stroke="var(--border-strong)"/></svg>`;
+    box.innerHTML = g;
+    box.querySelectorAll(".hit").forEach(h => { const k = +h.dataset.k, b = bins[k];
+      bindTip(h, () => `<div class="h">${Math.round((lo + k * step) * 100)}–${Math.round((lo + (k + 1) * step) * 100)} %</div>` + tipRows([2, 1, 0].map(l => [l, L[l], b[l]]))); });
+    $("confLegend").innerHTML = [2, 1, 0].map(l => `<span>${dot(l)}${L[l]}</span>`).join("");
+  }
+
+  /* ---------- table ---------- */
+  function hl(text) {
+    const t = esc(text); if (!state.q) return t;
+    const q = esc(state.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return t.replace(new RegExp(q, "gi"), m => `<mark>${m}</mark>`);
+  }
+  function renderTable(rows) {
+    const low = rows.filter(r => r.low);
+    $("tabs").innerHTML = [["all", "Tất cả", rows.length], ["low", "Cần xem lại", low.length]].map(([k, t, n]) =>
+      `<button type="button" role="tab" data-k="${k}" aria-selected="${state.tab === k}">${t}<span class="n">${nf.format(n)}</span></button>`).join("");
+    $("tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.k; state.page = 1; renderTable(rows); }));
+    let list = state.tab === "low" ? low : rows.slice();
+    const s = state.sort;
+    list.sort(s === "conf-asc" ? (a, b) => a.c - b.c : s === "conf-desc" ? (a, b) => b.c - a.c :
+      s === "date-desc" ? (a, b) => (b.d || "").localeCompare(a.d || "") : (a, b) => b.p[0] - a.p[0]);
+    const per = 12, pages = Math.max(1, Math.ceil(list.length / per)); state.page = Math.min(state.page, pages);
+    const view = list.slice((state.page - 1) * per, state.page * per);
+    $("tbody").innerHTML = view.length ? view.map(r => `<tr data-i="${r.i}" tabindex="0">
+      <td class="txt"><div>${hl(r.t)}</div></td>
+      <td>${pill(r.l)}</td>
+      <td><div class="conf ${r.low ? "low" : ""}"><div class="track"><i style="width:${r.c * 100}%"></i></div><span>${pct(r.c, 0)}</span></div></td>
+      <td class="hide-sm"><div class="tags">${Object.entries(r.a).filter(([a]) => a !== "GENERAL").slice(0, 3).map(([a, l]) => `<span class="tag">${dot(l)}${esc(ASPNAME[a])}</span>`).join("") || '<span class="tag">Chung</span>'}</div></td>
+      ${hasStars ? `<td class="hide-sm">${r.s ? stars(r.s) : "–"}</td>` : ""}
+      ${hasDates ? `<td class="hide-sm" style="color:var(--text-2);white-space:nowrap">${r.d ? r.d.split("-").reverse().join("/") : "–"}</td>` : ""}</tr>`).join("")
+      : `<tr><td colspan="6"><div class="chart-empty">Không có bình luận nào khớp bộ lọc.</div></td></tr>`;
+    $("tbody").querySelectorAll("tr[data-i]").forEach(tr => { tr.addEventListener("click", () => openDrawer(+tr.dataset.i)); tr.addEventListener("keydown", e => { if (e.key === "Enter") openDrawer(+tr.dataset.i); }); });
+    $("pageNote").textContent = list.length ? `${nf.format((state.page - 1) * per + 1)}–${nf.format(Math.min(state.page * per, list.length))} trên ${nf.format(list.length)} bình luận · trang ${state.page}/${pages}` : "";
+    $("prev").disabled = state.page <= 1; $("next").disabled = state.page >= pages;
+    $("prev").onclick = () => { state.page--; renderTable(rows); }; $("next").onclick = () => { state.page++; renderTable(rows); };
+  }
+
+  /* ---------- drawer ---------- */
+  function openDrawer(i) {
+    const r = R[i], cl = byReview[i] || [];
+    $("drawerBody").innerHTML = `<div style="margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(r.l)}${r.s ? stars(r.s) : ""}</div>
+      <blockquote>${esc(r.t)}</blockquote>
+      <div class="kv"><span>Độ tin cậy <b>${pct(r.c)}</b></span>${r.d ? `<span>Tháng <b>${r.d.split("-").reverse().join("/")}</b></span>` : ""}<span>Số vế <b>${cl.length}</b></span></div>
+      <div class="minihead" style="margin-top:0">Xác suất từng lớp</div>
+      ${[2, 1, 0].map(l => `<div class="prob"><span>${L[l]}</span><div class="track"><i style="width:${r.p[l] * 100}%;background:${COLOR[l]}"></i></div><b>${pct(r.p[l])}</b></div>`).join("")}
+      <div class="minihead">Từng vế câu</div>
+      ${cl.map(c => `<div class="clause">${pill(c.l)}<div><div>${esc(cap(c.t))}</div><div class="tags" style="margin-top:5px">${c.a.map(a => `<span class="tag">${esc(ASPNAME[a])}</span>`).join("")}${c.c != null ? `<span class="tag">tin cậy ${pct(c.c, 0)}</span>` : ""}</div></div></div>`).join("")}
+      ${r.low ? `<p class="sub" style="margin-top:16px">Độ tin cậy dưới ${Math.round(TH * 100)} %: nên có người đọc lại nhãn này.</p>` : ""}`;
+    $("drawer").classList.add("on"); $("drawer").setAttribute("aria-hidden", "false"); $("backdrop").classList.add("on"); $("closeDrawer").focus();
+  }
+  function closeDrawer() { $("drawer").classList.remove("on"); $("drawer").setAttribute("aria-hidden", "true"); $("backdrop").classList.remove("on"); }
+  $("closeDrawer").addEventListener("click", closeDrawer); $("backdrop").addEventListener("click", closeDrawer);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+  /* ---------- about ---------- */
+  function about() {
+    const m = DATA.meta, chk = DATA.aspect_check;
+    $("about").innerHTML = `<div><h3>Về dữ liệu</h3><p>${nf.format(DATA.total_input)} bình luận đầu vào, ${nf.format(R.length)} được phân tích, ${nf.format(C.length)} vế câu.
+      Báo cáo tạo lúc ${esc(m.generated)}.</p></div>
+      <div><h3>Mô hình</h3><p>${esc(m.model)}. Mỗi bình luận và từng vế câu được phân loại riêng; khía cạnh lấy sắc thái của vế nhắc tới nó.
+      Bình luận dưới 2 từ bị bỏ qua.</p></div>
+      <div><h3>Độ tin cậy của khía cạnh</h3><p>${chk ? `So với nhãn khía cạnh gán tay (UIT-ViSFD, ${nf.format(chk.pairs)} cặp khớp): nhận diện khía cạnh đúng ${pct(chk.precision)}, tìm được ${pct(chk.recall)};
+      sắc thái khía cạnh khớp ${pct(chk.polarity_agreement)}.` : "Khía cạnh nhận diện bằng từ điển từ khóa; chưa có nhãn gán tay để đối chiếu trên dữ liệu này."}</p></div>`;
+    $("foot").textContent = "ReviewSense · Phân tích sắc thái và tóm tắt đánh giá sản phẩm tiếng Việt · Trần Đoàn Phương Quyên, Trường Đại học Sài Gòn";
+  }
+
+  /* ---------- export ---------- */
+  $("btnCsv").addEventListener("click", () => {
+    const rows = filtered(); const head = ["binh_luan", "sac_thai", "do_tin_cay", "p_tieu_cuc", "p_trung_lap", "p_tich_cuc", "khia_canh", "so_sao", "thang"];
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = rows.map(r => [r.t, L[r.l], r.c, ...r.p, Object.entries(r.a).map(([a, l]) => `${ASPNAME[a]}:${L[l]}`).join("; "), r.s ?? "", r.d ?? ""].map(q).join(","));
+    const blob = new Blob(["﻿" + head.join(",") + "\n" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "reviewsense_loc.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $("btnPrint").addEventListener("click", () => print());
+  $("btnTheme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "light" : "dark"; render();
+  });
+  $("selSort").addEventListener("change", e => { state.sort = e.target.value; state.page = 1; renderTable(filtered()); });
+
+  /* ---------- kiểm tra câu mới (chạy trong trình duyệt) ---------- */
+  function setupChecker() {
+    if (!DATA.engine || !window.RSEngine) return;
+    let engine;
+    try { engine = RSEngine.create(DATA.engine); } catch (e) { console.error(e); return; }
+    $("cCheck").hidden = false; $("btnCheck").hidden = false;
+    const chk = DATA.engine.check;
+    $("checkSub").innerHTML = `Chạy ngay trong trình duyệt, không gửi dữ liệu đi đâu. Mô hình TF-IDF + hồi quy logistic`
+      + (chk ? ` · cùng nhãn với hệ thống Python ở ${pct(chk.label_agreement)} bình luận kiểm thử (accuracy ${pct(chk.js_accuracy)}).` : ".");
+    const LABEL_IDX = { negative: 0, neutral: 1, positive: 2 };
+    const examples = ["Máy đẹppp, pin trâu 😍 nhưng loa hơi nhỏ. Giá 3tr5 ok", "may dung rat muot, pin trau, chup anh net",
+      "Giao hàng nhanh nhưng máy hay bị đơ, sạc thì nóng", "sp tạm ổn, k có gì đặc biệt", "Shop tư vấn nhiệt tình, máy dùng ngon 👍"];
+    $("examples").innerHTML = examples.map((e, i) => `<button type="button" data-i="${i}" title="${esc(e)}">${esc(e)}</button>`).join("");
+    $("examples").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("checkInput").value = examples[b.dataset.i]; run(true); }));
+    const hist = [];
+    const input = $("checkInput"), out = $("checkResult");
+    function run(save) {
+      const text = input.value.trim();
+      if (!text) { out.className = "result empty"; out.textContent = "Nhập một bình luận để xem sắc thái, cách máy đọc câu, từ ảnh hưởng và từng vế câu."; return; }
+      const t0 = performance.now(), r = engine.analyze(text), ms = performance.now() - t0;
+      out.className = "result";
+      if (r.skipped) {
+        out.innerHTML = `<div class="verdict"><span class="big" style="color:var(--text-2)">Chưa đủ thông tin</span></div>
+          <p class="sub" style="margin-top:8px">Sau tiền xử lý chỉ còn ${r.numWords} từ; cần ít nhất ${DATA.engine.min_words} từ để xác định sắc thái.</p>
+          <div class="minihead">Máy đọc thành</div><div class="readas">${esc(r.processed || "(trống)")}</div>`;
+        return;
+      }
+      const l = LABEL_IDX[r.label];
+      const termChip = (t, cls) => `<span class="term ${cls}">${esc(t.term)}</span>`;
+      out.innerHTML = `<div class="verdict"><span class="big">${dot(l)}${L[l]}</span>
+          <span class="conf-note">độ tin cậy <b>${pct(r.confidence)}</b></span>
+          ${r.confidence < TH ? `<span class="warn">Dưới ${Math.round(TH * 100)} %: nên có người đọc lại</span>` : ""}</div>
+        <div style="margin-top:12px">${[2, 1, 0].map(k => { const p = r.probabilities[["negative", "neutral", "positive"][k]];
+          return `<div class="prob"><span>${L[k]}</span><div class="track"><i style="width:${p * 100}%;background:${COLOR[k]}"></i></div><b>${pct(p)}</b></div>`; }).join("")}</div>
+        <div class="cols">
+          <div><div class="minihead" style="margin-top:4px">Máy đọc thành</div><div class="readas">${esc(r.processed.replace(/_/g, " "))}</div>
+            <div class="minihead">Từ đẩy về “${L[l].toLowerCase()}”</div><div class="terms">${r.support.length ? r.support.map(t => termChip(t, "for l" + l)).join("") : '<span class="sub">Không có từ nổi bật</span>'}</div>
+            ${r.against.length ? `<div class="minihead">Từ kéo ngược lại</div><div class="terms">${r.against.map(t => termChip(t, "against")).join("")}</div>` : ""}</div>
+          <div><div class="minihead" style="margin-top:4px">Từng vế câu</div>
+            ${r.clauses.map(c => `<div class="clause">${c.skipped ? `<span class="pill l1">Quá ngắn</span>` : pill(LABEL_IDX[c.label])}<div><div>${esc(cap(c.text))}</div>
+              <div class="tags" style="margin-top:5px">${c.aspects.map(a => `<span class="tag">${esc(ASPNAME[a])}</span>`).join("")}${c.skipped ? "" : `<span class="tag">tin cậy ${pct(c.confidence, 0)}</span>`}</div></div></div>`).join("")}</div>
+        </div>
+        <p class="sub" style="margin-top:12px;color:var(--text-3)">Phân tích trong ${ms < 1 ? "<1" : Math.round(ms)} ms, ngay trên máy này.</p>`;
+      if (save) {
+        const i = hist.findIndex(h => h.text === text); if (i >= 0) hist.splice(i, 1);
+        hist.unshift({ text, l }); hist.length = Math.min(hist.length, 5);
+        $("history").innerHTML = `<div class="minihead">Vừa kiểm tra</div>` + hist.map((h, k) => `<button type="button" data-k="${k}">${dot(h.l)}<span>${esc(h.text)}</span></button>`).join("");
+        $("history").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { input.value = hist[b.dataset.k].text; run(false); }));
+      }
+    }
+    let tmr;
+    input.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => run(false), 220); });
+    input.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(true); } });
+    $("checkRun").addEventListener("click", () => run(true));
+    $("checkClear").addEventListener("click", () => { input.value = ""; run(false); input.focus(); });
+    $("btnCheck").addEventListener("click", () => { $("cCheck").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => input.focus({ preventScroll: true }), 350); });
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    syncFilters(); hideTip();
+    const rows = filtered();
+    kpis(rows); trend(rows); split(); aspects(); quotes(rows); keywords(rows); confidence(rows); renderTable(rows);
+  }
+  $("docTitle").textContent = DATA.meta.title;
+  $("docSub").textContent = DATA.meta.subtitle || "";
+  $("modelChip").querySelector("span").textContent = DATA.meta.model || "Mô hình";
+  if (!hasStars) $("thStars").remove();
+  if (!hasDates) $("thDate").remove();
+  buildFilters(); about(); setupChecker(); render();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+})();
+</script>
+</body>
+</html>

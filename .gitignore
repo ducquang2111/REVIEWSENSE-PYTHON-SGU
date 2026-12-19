@@ -1,0 +1,29 @@
+# Temporary, environment, credentials
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+venv/
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+.idea/
+logs/
+*.pem
+*.key
+*.p12
+*.pfx
+# LaTeX temporary compilation files
+docs/report_latex/*.aux
+docs/report_latex/*.log
+docs/report_latex/*.out
+docs/report_latex/*.toc
+docs/report_latex/*.fls
+docs/report_latex/*.fdb_latexmk
+docs/report_latex/*.synctex.gz
+# All project datasets, models, notebooks, reports & demos are tracked.
+# Use git lfs track "*.safetensors" BEFORE git add.

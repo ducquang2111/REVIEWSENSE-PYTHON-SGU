@@ -1,0 +1,23 @@
+# Core
+pandas>=2.2
+numpy>=1.26
+scikit-learn==1.9.1
+matplotlib>=3.9
+python-dotenv>=1.0
+
+# Tiếng Việt
+underthesea>=6.8
+emoji>=2.12
+
+# Học sâu (chỉ cần cho huấn luyện / suy luận PhoBERT)
+torch>=2.4
+transformers>=4.44,<5
+datasets>=3.0
+accelerate>=0.34
+
+# API & giao diện
+fastapi>=0.115
+uvicorn[standard]>=0.31
+streamlit>=1.39
+pydantic>=2.9
+requests>=2.32

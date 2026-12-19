@@ -1,0 +1,7 @@
+{
+ "neutral_bias": 0.3,
+ "temperature": 1.1,
+ "max_len": 256,
+ "preprocess_version": "2.0",
+ "seed": 43
+}
