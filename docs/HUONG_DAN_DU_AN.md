@@ -5,7 +5,7 @@ Rà soát ngày 19/12/2026. Dự án gốc: `/Users/ducquang/Documents/PYTHON:4/
 
 ## 1. Giới thiệu
 
-Tên đề tài theo bìa báo cáo: Hệ thống phân tích sắc thái và tóm tắt đánh giá sản phẩm thương mại điện tử tiếng Việt bằng mô hình PhoBERT. Học phần Lập trình Python nâng cao, GV Trịnh Tấn Đạt, Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn. Nhóm: Nguyễn Quốc Kỳ, Nguyễn Hiếu Ngân, Nguyễn Đức Quang, Trần Đoàn Phương Quyên. README và pyproject chỉ ghi Trần Đoàn Phương Quyên; chưa sửa tác giả vì cần nhóm xác nhận phạm vi đóng góp.
+Tên đề tài theo bìa báo cáo: Hệ thống phân tích sắc thái và tóm tắt đánh giá sản phẩm thương mại điện tử tiếng Việt bằng mô hình PhoBERT. Học phần Lập trình Python nâng cao, GV Trịnh Tấn Đạt, Khoa Toán – Ứng dụng, Trường Đại học Sài Gòn. Nhóm: Nguyễn Quốc Kỳ, Nguyễn Hiếu Ngân, Nguyễn Đức Quang, Trần Đoàn Phương Quyên. 
 
 Ứng dụng giúp người dùng đọc nhanh hàng loạt đánh giá: gán một trong ba nhãn tiêu cực, trung lập, tích cực; trích các câu đại diện; phân tích khía cạnh điện thoại; trực quan hóa tỷ lệ, xu hướng, từ khóa, độ tin cậy; xuất báo cáo HTML hoặc CSV. Dữ liệu thực tế chỉ thuộc ngành điện thoại, chưa đủ bằng chứng tổng quát hóa sang mọi mặt hàng.
 
