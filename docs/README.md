@@ -19,4 +19,4 @@ Báo cáo, kiểm kê, sơ đồ và nhật ký thực nghiệm.
 ## Cách đọc tài liệu
 Tài liệu lịch sử không bị ghi đè. Bằng chứng Mac mới nhất trong [reports/mac](../reports/mac/README.md) (54 pass, 3 skipped, smoke pass). Báo cáo LaTeX đã bổ sung phần 5.10 thực nghiệm v2 nhưng chưa biên dịch lại thành PDF trong phiên cập nhật; trước nộp cần kiểm tra các dòng trạng thái Mac trong báo cáo.
 
-Bìa báo cáo ghi nhóm Nguyễn Quốc Kỳ, Nguyễn Hiếu Ngân, Nguyễn Đức Quang, Trần Đoàn Phương Quyên; môn Lập trình Python nâng cao, GV Trịnh Tấn Đạt, Trường Đại học Sài Gòn. Metadata pyproject ghi Trần Đoàn Phương Quyên. Giữ nguyên ghi công; không tự khẳng định một người làm toàn bộ. Bản công khai cần rà soát thông tin cá nhân và sự đồng ý của nhóm. Không đăng mã sinh viên/metadata máy cá nhân nếu không cần.
+
