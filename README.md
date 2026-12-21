@@ -1,6 +1,6 @@
 # ReviewSense v2 — Phân tích sắc thái và tóm tắt đánh giá sản phẩm thương mại điện tử tiếng Việt bằng PhoBERT
 
-[Repository GitHub](https://github.com/ducquang2111/REVIEWSENSE-PYTHON-SGU) · [Chạy nhanh](#chay-nhanh) · [Kiến trúc hệ thống](#phan-iv) · [Kết quả thực nghiệm](#phan-ix) · [Demo Dashboard](#phan-xiii)
+[Repository GitHub](https://github.com/ducquang2111/REVIEWSENSE-PYTHON-SGU) · [Chạy nhanh](#chay-nhanh) · [Kiến trúc hệ thống](#phan-iv) · [Kết quả thực nghiệm](#phan-ix) · [Demo Dashboard](#phan-xiii) · [Báo cáo PDF](docs/ReviewSense.pdf)
 
 ReviewSense là hệ thống NLP end-to-end chuyển các đánh giá sản phẩm tiếng Việt dạng văn bản thành thông tin có cấu trúc: **sắc thái, câu đại diện, khía cạnh được nhận xét và báo cáo trực quan**. Dự án kết hợp TF-IDF + Logistic Regression, PhoBERT fine-tuning, xử lý tiếng Việt, tóm tắt trích rút MMR, FastAPI, Streamlit và Dashboard HTML tự chứa.
 
@@ -287,7 +287,7 @@ Giao diện không tự huấn luyện và không trực tiếp quản lý mô h
 | [tests/](tests/README.md) | Kiểm thử tính đúng đắn |
 | [scripts/](scripts/README.md) | Tự động hóa thiết lập và vận hành |
 | [demos/](demos/README.md) | Bản trình diễn |
-| [docs/](docs/README.md) | Báo cáo, tài liệu, nhật ký |
+| [docs/](docs/README.md) | Báo cáo PDF, nguồn LaTeX, tài liệu và nhật ký |
 
 ```text
 data → src → models → api → app
@@ -1217,14 +1217,15 @@ Notebook phục vụ nghiên cứu/huấn luyện, chức năng vận hành chí
 
 ### 53. docs/ — Tài liệu học thuật
 
-- [Báo cáo đồ án LaTeX](docs/report_latex/README.md): main.tex, body.md, cover/header, figures.
+- [Báo cáo đồ án PDF](docs/ReviewSense.pdf): 52 trang, gồm 7 chương, tài liệu tham khảo và phụ lục tái lập; bản báo cáo trước thực nghiệm PhoBERT v2.
+- [Nguồn báo cáo LaTeX cập nhật v2](docs/report_latex/README.md): main.tex, body.md, cover/header, figures.
 - [Nhật ký thực nghiệm v2](docs/NHAT_KY_THUC_NGHIEM_V2.md).
 - [Sơ đồ pipeline PDF](docs/Pipeline%20ReviewSense.pdf).
 - [Tài liệu kiểm kê](docs/HUONG_DAN_DU_AN.md): nguồn lịch sử; manifest theo thời điểm đóng gói.
 - [Hướng dẫn GitHub](docs/GITHUB_UPLOAD.md).
 - [Bản lưu báo cáo cũ](docs/archive/README.md).
 
-Báo cáo LaTeX v2 đã cập nhật thực nghiệm nhưng chưa biên dịch PDF lại để xác nhận bố cục. Nhật ký lịch sử phản ánh thời điểm trước khi kiểm thử Mac hoàn tất; đọc kết quả Mac mới nhất ở reports/mac, không ghi nhận lần chạy cũ là trạng thái hiện tại. Khi biên dịch, dùng XeLaTeX; `build.sh` tùy chọn sinh lại main.tex từ Markdown bằng Pandoc (có thể ghi đè nội dung LaTeX).
+PDF được bổ sung ngày 21/12/2026. Phần kết luận và phụ lục của PDF vẫn ghi PhoBERT chưa được huấn luyện lại; vì vậy không dùng PDF này làm nguồn số liệu v2 mới nhất. Nguồn LaTeX v2 đã có mục 5.10 thực nghiệm bổ sung; xem [nhật ký v2](docs/NHAT_KY_THUC_NGHIEM_V2.md), [kết quả Colab](reports/colab/README.md) và [kết quả Mac](reports/mac/README.md) để đối chiếu. Chưa xác minh bản PDF biên dịch tương ứng với nguồn LaTeX v2. Nhật ký lịch sử phản ánh thời điểm trước khi kiểm thử Mac hoàn tất; đọc kết quả Mac mới nhất ở reports/mac, không ghi nhận lần chạy cũ là trạng thái hiện tại. Khi biên dịch, dùng XeLaTeX; `build.sh` tùy chọn sinh lại main.tex từ Markdown bằng Pandoc (có thể ghi đè nội dung LaTeX).
 
 Ngoài ra, [scripts/](scripts/README.md) hỗ trợ cài/verify trên Mac, [demos/](demos/README.md) giữ bản HTML cũ, [data/](data/README.md) giữ dữ liệu và tài nguyên. Các file gốc `.env.example`, `.gitignore`, `.gitattributes`, requirements, pyproject.toml, Makefile, Dockerfile và docker-compose.yml quản lý cấu hình, phụ thuộc, Git LFS và triển khai.
 
@@ -1377,6 +1378,6 @@ Dự án thể hiện kỹ năng Data Science, Machine Learning, NLP và Data Vi
 - Maximal Marginal Relevance (MMR): phương pháp lựa chọn nội dung cân bằng độ liên quan và dư thừa.
 - Monroe và cộng sự (2008): log-odds có tiên nghiệm Dirichlet dùng trong thống kê từ đặc trưng.
 - Be Vietnam Pro: giấy phép phông chữ tại [OFL-BeVietnamPro.txt](app/fonts/OFL-BeVietnamPro.txt).
-- [Báo cáo đồ án LaTeX](docs/report_latex/README.md), [Nhật ký thực nghiệm v2](docs/NHAT_KY_THUC_NGHIEM_V2.md), [Kết quả Mac](reports/mac/README.md), [Kết quả Colab](reports/colab/README.md).
+- [Báo cáo đồ án PDF](docs/ReviewSense.pdf) (trước thực nghiệm PhoBERT v2), [Nguồn báo cáo LaTeX v2](docs/report_latex/README.md), [Nhật ký thực nghiệm v2](docs/NHAT_KY_THUC_NGHIEM_V2.md), [Kết quả Mac](reports/mac/README.md), [Kết quả Colab](reports/colab/README.md).
 
 Các số liệu được tổng hợp từ artifact lưu trong repository, phân biệt rõ kết quả lịch sử, thực nghiệm v2, kiểm thử và checkpoint triển khai. Toàn bộ dự án duy trì ghi công nhóm và nguồn dữ liệu, mô hình. Không có tuyên bố giấy phép mã nguồn mới được tự thêm.

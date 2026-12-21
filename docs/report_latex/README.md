@@ -1,6 +1,8 @@
 # Báo cáo đồ án — nguồn LaTeX
 
-Báo cáo Lập trình Python nâng cao; đã cập nhật thực nghiệm v2, giữ lại v1 lịch sử.
+Báo cáo Lập trình Python nâng cao; nguồn đã cập nhật thực nghiệm v2, giữ lại v1 lịch sử.
+
+[Báo cáo PDF hiện có](../ReviewSense.pdf) (52 trang, bản trước thực nghiệm PhoBERT v2) được lưu tại thư mục cha `docs/`; thư mục này dành cho mã nguồn báo cáo.
 
 [← Tài liệu tổng dự án](../../README.md)
 
@@ -23,6 +25,6 @@ xelatex main.tex
 xelatex main.tex
 xelatex main.tex
 ```
-Hoặc tải bộ nguồn đã được quyền chia sẻ lên Overleaf, chọn XeLaTeX, font TeX Gyre Termes. build.sh dùng Pandoc và sẽ ghi đè main.tex; chỉ dùng khi muốn tái sinh từ body.md. Kiểm tra mục lục, bảng dài và số liệu. Chưa có PDF v2 đã biên dịch kiểm chứng; cập nhật trạng thái Mac mới nhất trước nộp.
+Hoặc tải bộ nguồn đã được quyền chia sẻ lên Overleaf, chọn XeLaTeX, font TeX Gyre Termes. build.sh dùng Pandoc và sẽ ghi đè main.tex; chỉ dùng khi muốn tái sinh từ body.md. Kiểm tra mục lục, bảng dài và số liệu. PDF hiện có trong `docs/` chưa phản ánh kết quả fine-tune PhoBERT v2. Chưa xác minh PDF biên dịch từ nguồn v2 hiện tại; cập nhật trạng thái Mac mới nhất trước khi biên dịch/nộp.
 
 Bộ nguồn LaTeX và hình ảnh được công khai theo xác nhận quyền của chủ repository; không công khai thêm thông tin cá nhân ngoài tài liệu đã được duyệt.
